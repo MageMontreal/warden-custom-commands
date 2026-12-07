@@ -119,10 +119,16 @@ fi
 
 if [[ -n "${REDIS_SERVICE:-}" ]]; then
     :: Configuring ${REDIS_SERVICE}
+    REDIS_CMD="${REDIS_SERVICE}"
+    MAGENTO_VERSION=$(warden env exec php-fpm bin/magento --version | awk '{print $3}')
+    # Force Redis for Magento < 2.4.8
+    if warden env exec -T php-fpm php -r 'exit(version_compare($argv[1], $argv[2], $argv[3]) ? 0 : 1);' "$MAGENTO_VERSION" 2.4.8 lt; then
+        REDIS_CMD=redis
+    fi
     warden "${REDIS_SERVICE}" flushall
-    warden env exec php-fpm bin/magento setup:config:set -q --cache-backend="${REDIS_SERVICE}" --cache-backend-"${REDIS_SERVICE}"-server="${REDIS_SERVICE}" --cache-backend-"${REDIS_SERVICE}"-db=0 --cache-backend-"${REDIS_SERVICE}"-port=6379 --no-interaction
-    warden env exec php-fpm bin/magento setup:config:set -q --page-cache="${REDIS_SERVICE}" --page-cache-"${REDIS_SERVICE}"-server="${REDIS_SERVICE}" --page-cache-"${REDIS_SERVICE}"-db=1 --page-cache-"${REDIS_SERVICE}"-port=6379 --no-interaction
-    warden env exec php-fpm bin/magento setup:config:set -q --session-save="${REDIS_SERVICE}" --session-save-"${REDIS_SERVICE}"-host="${REDIS_SERVICE}" --session-save-"${REDIS_SERVICE}"-max-concurrency=20 --session-save-"${REDIS_SERVICE}"-db=2 --session-save-"${REDIS_SERVICE}"-port=6379 --no-interaction
+    warden env exec php-fpm bin/magento setup:config:set -q --cache-backend="${REDIS_CMD}" --cache-backend-"${REDIS_CMD}"-server="${REDIS_SERVICE}" --cache-backend-"${REDIS_CMD}"-db=0 --cache-backend-"${REDIS_CMD}"-port=6379 --no-interaction
+    warden env exec php-fpm bin/magento setup:config:set -q --page-cache="${REDIS_CMD}" --page-cache-"${REDIS_CMD}"-server="${REDIS_SERVICE}" --page-cache-"${REDIS_CMD}"-db=1 --page-cache-"${REDIS_CMD}"-port=6379 --no-interaction
+    warden env exec php-fpm bin/magento setup:config:set -q --session-save="${REDIS_CMD}" --session-save-"${REDIS_CMD}"-host="${REDIS_SERVICE}" --session-save-"${REDIS_CMD}"-max-concurrency=20 --session-save-"${REDIS_CMD}"-db=2 --session-save-"${REDIS_CMD}"-port=6379 --no-interaction
     ::: Done
 fi
 

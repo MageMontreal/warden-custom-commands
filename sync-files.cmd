@@ -83,11 +83,17 @@ EXCLUDE=(
     'catalog/product/product'
     'customer_address'
     'feed'
+    'catalog/product/.*'
+    'quotation'
 )
-exclude_opts=()
+exclude_opts=(
+    --include='catalog/product/'
+    --include='catalog/product/placeholder/'
+    --include='catalog/product/placeholder/**'
+)
 
 if [[ "$DUMP_INCLUDE_PRODUCT" -eq "0" ]]; then
-    EXCLUDE+=('catalog/product')
+    EXCLUDE+=('catalog/product/*')
 else
     EXCLUDE+=('catalog/product/cache')
     EXCLUDE+=('amasty/amfile')
