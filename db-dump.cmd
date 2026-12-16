@@ -207,7 +207,7 @@ if [[ "$ANONYMIZE" -eq "1" ]] && [[ "$INCLUDE_CUSTOMER_DATA" -eq "1" || "$INCLUD
 
     # Extract EAV converter config: eav_table|entity_type|attribute_code|converter
     eav_file=$(mktemp)
-    echo "$PARSED_YAML" | grep '\.eav_converters\.[0-9]*\.entity_type=' | sort -u | while IFS= read -r line; do
+    { echo "$PARSED_YAML" | grep '\.eav_converters\.[0-9]*\.entity_type=' || true; } | sort -u | while IFS= read -r line; do
         stripped="${line#cfgtables.}"
         eav_table="${stripped%%.*}"
         rest="${stripped#*.eav_converters.}"
